@@ -37,6 +37,7 @@ public class ModelListener implements Listener {
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+        BedrockUtils.forget(player.getUniqueId());
         if (!BedrockUtils.isBedrockPlayer(player)) return;
         Bukkit.getGlobalRegionScheduler().runDelayed(plugin, scheduledTask -> plugin.getModelManager().getPlayerJoinedCache().add(player.getUniqueId()), 20);
     }
@@ -44,7 +45,7 @@ public class ModelListener implements Listener {
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
-        if (!BedrockUtils.isBedrockPlayer(player)) return;
-        plugin.getModelManager().getPlayerJoinedCache().remove(player.getUniqueId());
+        if (BedrockUtils.isBedrockPlayer(player)) plugin.getModelManager().getPlayerJoinedCache().remove(player.getUniqueId());
+        BedrockUtils.forget(player.getUniqueId());
     }
 }
