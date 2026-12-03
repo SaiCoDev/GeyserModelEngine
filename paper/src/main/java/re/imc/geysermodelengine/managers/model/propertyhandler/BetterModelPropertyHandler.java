@@ -31,17 +31,18 @@ public class BetterModelPropertyHandler implements PropertyHandler {
 
     @Override
     public void sendScale(EntityData entityData, Collection<Player> players, float lastScale, boolean firstSend) {
+        if (players.isEmpty()) return;
+
         BetterModelEntityData betterModelEntityData = (BetterModelEntityData) entityData;
         Tracker tracker = (Tracker) betterModelEntityData.getModelInstance();
         ModelScaler scaler = tracker.scaler();
         float scale = scaler.scale(tracker);
 
-        if (!firstSend) {
-            if (scale == lastScale) return;
-            betterModelEntityData.getEntityTask().setLastScale(scale);
-        }
+        if (!firstSend && scale == lastScale) return;
 
         EntityUtils.sendCustomScale(players, betterModelEntityData.getEntity().getEntityId(), scale);
+
+        betterModelEntityData.getEntityTask().setLastScale(scale);
     }
 
     @Override
@@ -52,18 +53,16 @@ public class BetterModelPropertyHandler implements PropertyHandler {
 
         Color color = new Color(0xFFFFFF);
         // Only an EntityTracker takes damage; a DummyTracker is never hurt.
-        if (betterModelEntityData.isHurt() && betterModelEntityData.getTracker() instanceof EntityTracker entityTracker) {
-            color = new Color(entityTracker.damageTintValue());
+        if (betterModelEntityData.isHurt()) {
+            if (betterModelEntityData.getTracker() instanceof EntityTracker entityTracker) color = new Color(entityTracker.damageTintValue());
+            betterModelEntityData.setHurt(false);
         }
 
-        if (!firstSend) {
-            if (color.equals(lastColor)) return;
-            betterModelEntityData.getEntityTask().setLastColor(color);
-        }
+        if (!firstSend && color.equals(lastColor)) return;
 
         EntityUtils.sendCustomColor(players, betterModelEntityData.getEntity().getEntityId(), color);
 
-        betterModelEntityData.setHurt(false);
+        betterModelEntityData.getEntityTask().setLastColor(color);
     }
 
     @Override
