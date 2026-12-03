@@ -1,10 +1,10 @@
 package re.imc.geysermodelengine;
 
 import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.event.PacketListenerCommon;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import dev.jorel.commandapi.CommandAPI;
 import dev.jorel.commandapi.CommandAPIPaperConfig;
-import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -31,11 +31,10 @@ public class GeyserModelEngine extends JavaPlugin {
 
     private ScheduledExecutorService schedulerPool;
 
+    private PacketListenerCommon mountPacketListener;
+
     @Override
     public void onLoad() {
-        PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
-        PacketEvents.getAPI().load();
-
         CommandAPI.onLoad(new CommandAPIPaperConfig(this));
         preLoadManagers();
     }
@@ -48,7 +47,7 @@ public class GeyserModelEngine extends JavaPlugin {
 
         loadBStats();
 
-        PacketEvents.getAPI().getEventManager().registerListener(new MountPacketListener(this), PacketListenerPriority.NORMAL);
+        this.mountPacketListener = PacketEvents.getAPI().getEventManager().registerListener(new MountPacketListener(this), PacketListenerPriority.NORMAL);
 
         Bukkit.getPluginManager().registerEvents(new ModelListener(this), this);
     }
@@ -57,12 +56,11 @@ public class GeyserModelEngine extends JavaPlugin {
     public void onDisable() {
         this.modelManager.removeEntities();
 
-        PacketEvents.getAPI().terminate();
+        PacketEvents.getAPI().getEventManager().unregisterListener(mountPacketListener);
         CommandAPI.onDisable();
     }
 
     private void loadHooks() {
-        PacketEvents.getAPI().init();
         FloodgateAPIHook.loadHook(this);
         CommandAPI.onEnable();
     }
